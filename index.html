@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACE — 조별과제 과정·기여·역량 성장 분석 플랫폼</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Noonnu Paperlogy (페이퍼로지) Font CDN -->
+    <style>
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+            font-weight: 800;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+            font-weight: 600;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+            font-weight: 500;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        body { 
+            font-family: 'Paperlogy', sans-serif; 
+            background-color: #f8fafc; 
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 700; }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Paperlogy', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        growth: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('overview')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-black text-xl text-white shadow-lg shadow-blue-500/30">
+                        T
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-200">TRACE</span>
+                        <span class="text-xs text-slate-400 block -mt-1 font-medium">조별과제 사고과정·성장 분석 플랫폼</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-4 text-sm font-medium">
+                    <button onclick="switchTab('overview')" id="nav-overview" class="px-3 py-2 rounded-lg hover:bg-slate-800 transition text-blue-400 font-bold">
+                        <i class="fa-solid fa-compass mr-1.5"></i>서비스 개요
+                    </button>
+                    <button onclick="switchTab('pre')" id="nav-pre" class="px-3 py-2 rounded-lg hover:bg-slate-800 transition text-slate-300">
+                        <i class="fa-solid fa-user-gear mr-1.5"></i>[과제 전] AI 듀얼 역할 진단
+                    </button>
+                    <button onclick="switchTab('during')" id="nav-during" class="px-3 py-2 rounded-lg hover:bg-slate-800 transition text-slate-300 relative">
+                        <i class="fa-solid fa-file-invoice mr-1.5"></i>[과제 중] 구글독스/카톡 연동 & 편중 분석
+                        <span class="absolute top-1 right-1 flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                        </span>
+                    </button>
+                    <button onclick="switchTab('post')" id="nav-post" class="px-3 py-2 rounded-lg hover:bg-slate-800 transition text-slate-300">
+                        <i class="fa-solid fa-chart-line mr-1.5"></i>[과제 후] 성장 리포트 & 대시보드
+                    </button>
+                </nav>
+
+                <!-- Role Switch / Profile Toggle -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs flex">
+                        <button id="role-student-btn" onclick="setUserRole('student')" class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold transition">학생 (A)</button>
+                        <button id="role-teacher-btn" onclick="openTeacherModal()" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition flex items-center space-x-1">
+                            <i class="fa-solid fa-lock text-xxs"></i>
+                            <span>교사 (김선생)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Teacher Passcode Modal -->
+    <div id="teacher-auth-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">교사 대시보드 접근 인증</h3>
+                <p class="text-xs text-slate-500 mt-1">학급 관리자 인증이 필요합니다. <br><span class="text-blue-600 font-semibold">(시연용 비밀번호: 1234)</span></p>
+            </div>
+            <input type="password" id="teacher-pin-input" maxlength="4" placeholder="비밀번호 4자리" class="w-full text-center text-xl tracking-widest font-mono p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500">
+            <div id="pin-error-msg" class="text-xs text-rose-500 hidden font-bold">비밀번호가 올바르지 않습니다!</div>
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeTeacherModal()" class="w-1/2 py-2.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition">취소</button>
+                <button onclick="verifyTeacherPin()" class="w-1/2 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl hover:bg-blue-700 transition">인증 확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Body -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Toast Notification Box -->
+        <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl z-50 border border-slate-700 flex items-center space-x-3 transition-all duration-300 transform translate-y-2">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+            <span id="toast-message" class="text-sm">기록이 저장되었습니다.</span>
+        </div>
+
+        <!-- SECTION 1: OVERVIEW & VISION -->
+        <section id="tab-overview" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="max-w-5xl relative z-10">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-3">
+                        2026 에듀테크 자동 과정기록 인프라
+                    </span>
+                    <h1 class="text-base sm:text-lg md:text-2xl lg:text-3xl xl:text-4xl font-black leading-tight tracking-tight mb-3 whitespace-nowrap overflow-x-auto">
+                        수정 기록 & 대화 로그에서 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">자동으로 기여도 그래프를 생성</span>합니다
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed mb-6 max-w-3xl">
+                        구글독스 편집 기록이나 카카오톡 대화방 텍스트를 불러오기만 하면 AI가 자동으로 수정량과 대화 맥락을 분석하여 역할 자동 추적, 업무 편중 감지 그래프, 개인별 역량 성장 리포트를 생성합니다.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="switchTab('during')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-blue-600/30 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>구글독스/카톡 로그 자동 파싱 시연</span>
+                        </button>
+                        <button onclick="switchTab('pre')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-6 py-3.5 rounded-xl border border-slate-700 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>15개 역량 진단 체험</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Problem vs TRACE Solution Grid -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Problems -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center space-x-3 text-rose-600 font-bold text-lg mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </div>
+                        <h2>기존 조별과제의 문제점</h2>
+                    </div>
+                    <ul class="space-y-3 text-slate-600 text-sm">
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-dot text-rose-400 text-xs mt-1"></i>
+                            <span><strong>무임승차 & 불명확한 기여:</strong> 한 학생이 문서의 80%를 써도 제출물만 보면 알 수 없음</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-dot text-rose-400 text-xs mt-1"></i>
+                            <span><strong>수동 역할 입력의 번거로움:</strong> 양식을 따로 채우기 번거로워 기록 생략 발생</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-dot text-rose-400 text-xs mt-1"></i>
+                            <span><strong>감정적 동료평가:</strong> 객관적 수정 데이터 없이 친분 위주로 평가</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Solution -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center space-x-3 text-blue-600 font-bold text-lg mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                            <i class="fa-solid fa-check text-xl"></i>
+                        </div>
+                        <h2>TRACE의 자동 파싱 솔루션</h2>
+                    </div>
+                    <ul class="space-y-3 text-slate-600 text-sm">
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-check text-blue-500 text-xs mt-1"></i>
+                            <span><strong>구글독스/카톡 대화 자동 추출:</strong> 복사-붙여넣기 한 번으로 글자 수, 키워드, 수정 횟수 자동 분석</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-check text-blue-500 text-xs mt-1"></i>
+                            <span><strong>수동 입력 제로화:</strong> 역할 및 기여 영역을 입력하지 않고 AI가 자동으로 분류</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-circle-check text-blue-500 text-xs mt-1"></i>
+                            <span><strong>실시간 자동 그래프 생성:</strong> 누적 기여도 및 시간대별 작업 분포 시각화</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: PRE-PROJECT (역량 진단 & 듀얼 역할 추천 - 수동 입력 없음) -->
+        <section id="tab-pre" class="hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-100 mb-6 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">15개 역량 자가진단 및 AI 역할 자동 배정</h2>
+                        <p class="text-slate-500 text-sm mt-1">자가진단 점수에 따라 [핵심 역할]과 [성장 역할]이 자동으로 결정되며, 수동 역할 입력은 필요하지 않습니다.</p>
+                    </div>
+                    <button onclick="calculateRoles()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl transition shadow-md flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>AI 듀얼 역할 자동 분석하기</span>
+                    </button>
+                </div>
+
+                <!-- 15 Competencies Inputs Grid -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Category 1: 사고 역량 -->
+                    <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div class="flex items-center space-x-2 text-indigo-700 font-bold border-b border-slate-200 pb-2">
+                            <i class="fa-solid fa-brain"></i>
+                            <h3>사고 역량 (Thinking)</h3>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">문제 정의</span>
+                                    <span id="val-c1" class="font-bold text-indigo-600">7점</span>
+                                </div>
+                                <input type="range" id="input-c1" min="1" max="10" value="7" oninput="updateVal('c1', this.value)" class="w-full accent-indigo-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">비판적 사고</span>
+                                    <span id="val-c2" class="font-bold text-indigo-600">8점</span>
+                                </div>
+                                <input type="range" id="input-c2" min="1" max="10" value="8" oninput="updateVal('c2', this.value)" class="w-full accent-indigo-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">논리적 추론</span>
+                                    <span id="val-c3" class="font-bold text-indigo-600">6점</span>
+                                </div>
+                                <input type="range" id="input-c3" min="1" max="10" value="6" oninput="updateVal('c3', this.value)" class="w-full accent-indigo-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">창의적 아이디어</span>
+                                    <span id="val-c4" class="font-bold text-indigo-600">7점</span>
+                                </div>
+                                <input type="range" id="input-c4" min="1" max="10" value="7" oninput="updateVal('c4', this.value)" class="w-full accent-indigo-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">데이터 해석</span>
+                                    <span id="val-c5" class="font-bold text-rose-600">4점 (낮음)</span>
+                                </div>
+                                <input type="range" id="input-c5" min="1" max="10" value="4" oninput="updateVal('c5', this.value)" class="w-full accent-indigo-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 2: 정보·제작 역량 -->
+                    <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div class="flex items-center space-x-2 text-blue-700 font-bold border-b border-slate-200 pb-2">
+                            <i class="fa-solid fa-laptop-code"></i>
+                            <h3>정보·제작 역량 (Production)</h3>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">정보 탐색</span>
+                                    <span id="val-c6" class="font-bold text-blue-600">8점</span>
+                                </div>
+                                <input type="range" id="input-c6" min="1" max="10" value="8" oninput="updateVal('c6', this.value)" class="w-full accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">출처 검증</span>
+                                    <span id="val-c7" class="font-bold text-blue-600">7점</span>
+                                </div>
+                                <input type="range" id="input-c7" min="1" max="10" value="7" oninput="updateVal('c7', this.value)" class="w-full accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">글쓰기·요약</span>
+                                    <span id="val-c8" class="font-bold text-blue-600">8점</span>
+                                </div>
+                                <input type="range" id="input-c8" min="1" max="10" value="8" oninput="updateVal('c8', this.value)" class="w-full accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">시각화·PPT</span>
+                                    <span id="val-c9" class="font-bold text-blue-600">6점</span>
+                                </div>
+                                <input type="range" id="input-c9" min="1" max="10" value="6" oninput="updateVal('c9', this.value)" class="w-full accent-blue-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">디지털 도구 활용</span>
+                                    <span id="val-c10" class="font-bold text-blue-600">7점</span>
+                                </div>
+                                <input type="range" id="input-c10" min="1" max="10" value="7" oninput="updateVal('c10', this.value)" class="w-full accent-blue-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 3: 협업·전달 역량 -->
+                    <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div class="flex items-center space-x-2 text-emerald-700 font-bold border-b border-slate-200 pb-2">
+                            <i class="fa-solid fa-users"></i>
+                            <h3>협업·전달 역량 (Collaboration)</h3>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">발표</span>
+                                    <span id="val-c11" class="font-bold text-emerald-600">9점 (최상)</span>
+                                </div>
+                                <input type="range" id="input-c11" min="1" max="10" value="9" oninput="updateVal('c11', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">질의응답</span>
+                                    <span id="val-c12" class="font-bold text-emerald-600">7점</span>
+                                </div>
+                                <input type="range" id="input-c12" min="1" max="10" value="7" oninput="updateVal('c12', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">리더십</span>
+                                    <span id="val-c13" class="font-bold text-emerald-600">9점 (최상)</span>
+                                </div>
+                                <input type="range" id="input-c13" min="1" max="10" value="9" oninput="updateVal('c13', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">의사소통·갈등조정</span>
+                                    <span id="val-c14" class="font-bold text-emerald-600">8점</span>
+                                </div>
+                                <input type="range" id="input-c14" min="1" max="10" value="8" oninput="updateVal('c14', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">일정·책임 관리</span>
+                                    <span id="val-c15" class="font-bold text-emerald-600">8점</span>
+                                </div>
+                                <input type="range" id="input-c15" min="1" max="10" value="8" oninput="updateVal('c15', this.value)" class="w-full accent-emerald-600">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendation Output Card -->
+                <div class="mt-8 bg-gradient-to-r from-slate-900 to-indigo-900 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2 text-blue-400 font-bold text-sm uppercase tracking-wider">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>TRACE AI 엔진의 듀얼 역할 자동 도출 결과</span>
+                        </div>
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-400/30">수동 설정 불필요</span>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Core Role Card -->
+                        <div class="bg-white/10 backdrop-blur border border-white/20 p-5 rounded-xl">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <span class="bg-blue-500/30 text-blue-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-400/40">핵심 역할 (강점 발휘)</span>
+                                    <h3 id="recommended-core-title" class="text-xl font-extrabold mt-2 text-white">발표 총괄 및 리더</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-300">
+                                    <i class="fa-solid fa-bullhorn text-lg"></i>
+                                </div>
+                            </div>
+                            <p id="recommended-core-desc" class="text-xs text-slate-300 leading-relaxed mt-2">
+                                발표(9점) 및 리더십(9점) 최상위 점수를 기반으로 자동 부여되었습니다. 팀의 발표 논리를 주도합니다.
+                            </p>
+                        </div>
+
+                        <!-- Growth Role Card -->
+                        <div class="bg-white/10 backdrop-blur border border-emerald-400/30 p-5 rounded-xl">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <span class="bg-emerald-500/30 text-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-400/40">성장 역할 (약점 보완)</span>
+                                    <h3 id="recommended-growth-title" class="text-xl font-extrabold mt-2 text-emerald-300">데이터 해석 보조</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                                    <i class="fa-solid fa-chart-pie text-lg"></i>
+                                </div>
+                            </div>
+                            <p id="recommended-growth-desc" class="text-xs text-slate-300 leading-relaxed mt-2">
+                                상대적으로 부진한 데이터 해석(4점)을 보완하도록 자동 배정되었습니다. 수정한 구글독스 통계 내역을 통해 실질 평가를 진행합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DURING PROJECT (구글독스 & 카톡 수정기록 자동 연동 및 그래프 생성) -->
+        <section id="tab-during" class="hidden space-y-8">
+
+            <!-- Data Import & Auto Parsing Module Card -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-4 gap-4">
+                    <div>
+                        <span class="bg-blue-100 text-blue-800 font-bold text-xs px-2.5 py-1 rounded-md">
+                            <i class="fa-solid fa-bolt mr-1"></i>핵심 기능
+                        </span>
+                        <h2 class="text-2xl font-bold text-slate-900 mt-2">구글독스 / 카카오톡 기록 입력 및 자동 그래프 파싱</h2>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                            URL 링크 연동 또는 텍스트 내역을 제출하세요. AI가 실시간 수정 기록을 추출하여 그래프를 즉시 생성합니다.
+                        </p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="loadSampleDocsData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 transition">
+                            <i class="fa-brands fa-google-drive mr-1 text-blue-600"></i>구글독스 샘플 예시
+                        </button>
+                        <button onclick="loadSampleKakaoData()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-amber-300 transition">
+                            <i class="fa-solid fa-comment mr-1 text-amber-600"></i>카톡 대화 샘플 예시
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Google Docs Link Direct Sync Bar -->
+                <div class="bg-blue-50/80 border border-blue-200 p-3.5 rounded-xl text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="font-bold text-blue-900 flex items-center space-x-1.5">
+                            <i class="fa-brands fa-google-drive text-blue-600 text-sm"></i>
+                            <span>구글독스 URL 링크 직접 연동 (Google Drive API)</span>
+                        </label>
+                        <span class="text-xxs bg-blue-200 text-blue-800 px-2 py-0.5 rounded font-mono font-bold">LIVE SYNC READY</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input id="gdocs-url-input" type="text" placeholder="https://docs.google.com/document/d/1A2B3C4D5E6F7G8H9I0J/edit" class="flex-1 p-2.5 rounded-lg border border-blue-300 text-xs focus:ring-2 focus:ring-blue-500 bg-white">
+                        <button onclick="syncDocsByLink()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg font-bold text-xs whitespace-nowrap flex items-center space-x-1.5 transition shadow">
+                            <i class="fa-solid fa-rotate mr-0.5"></i>
+                            <span>링크 수정기록 연동</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Text Area Input -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+                                <i class="fa-solid fa-paste text-blue-600"></i>
+                                <span>수정 기록 또는 카톡 대화 내용 (원문 입력)</span>
+                            </label>
+                            <span id="data-type-badge" class="text-xxs font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-600">데이터 미입력</span>
+                        </div>
+                        <textarea id="import-text-input" rows="8" placeholder="여기에 구글독스 버전 기록이나 카카오톡 대화 내역(.txt)을 붙여넣으세요..." class="w-full p-3.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:bg-white custom-scrollbar"></textarea>
+
+                        <button onclick="parseImportedData()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2 text-sm">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>AI 분석 및 자동 그래프 즉시 생성</span>
+                        </button>
+                    </div>
+
+                    <!-- Auto-Extracted Intelligence Summary Box -->
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                                <h3 class="font-bold text-blue-400 text-sm flex items-center space-x-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>AI 자동 감지 요약 브리핑</span>
+                                </h3>
+                                <span class="text-xxs bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded border border-blue-400/30">실시간 연동 상태</span>
+                            </div>
+
+                            <div id="parsed-summary-content" class="space-y-3 mt-4 text-xs">
+                                <p class="text-slate-400 italic">샘플 버튼을 누르시거나 데이터를 입력 후 [AI 분석]을 클릭하세요.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 text-xxs text-slate-300 flex items-center justify-between">
+                            <span><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>수동 역할 선택 없이 텍스트 자연어 처리로 역할 자동 도출됨</span>
+                            <span class="font-mono text-emerald-400">STATUS: OK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workload Alert Banner -->
+            <div id="workload-alert-banner" class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start space-x-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-xl shadow-md">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-amber-200 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-md">자동 편중 감지 엔진</span>
+                            <span class="text-xs text-amber-700">파싱된 수정기록 기반 분석</span>
+                        </div>
+                        <h3 id="alert-title" class="text-lg font-bold text-slate-900 mt"> 정시호의 구글독스 글자 수정량이 팀 평균보다 46% 높습니다!</h3>
+                        <p id="alert-desc" class="text-xs text-slate-600 mt-0.5">
+                            <strong class="text-amber-800">TRACE 자동 추천안:</strong> 김정윤이 문장 요약 수정을 일부 인계받고, 정시호는 시각화 자료 검토에만 집중하도록 수정을 권장합니다.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="applyWorkloadBalance()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-3 rounded-xl transition shadow flex-shrink-0 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>추천 업무 재배치 승인</span>
+                </button>
+            </div>
+
+            <!-- Auto Generated Charts Grid -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Bar Chart: Member Contribution -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900">1. 팀원별 실질 수정 및 활동 비중 (%)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">수정 글자 수, 대화 빈도, 문서 편집 횟수 통합 반영</p>
+                        </div>
+                        <span class="text-xs bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full">실시간 자동계산</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="contributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Line Chart: Timeline Edit Frequency -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900">2. 일자별/시간대별 수정 빈도 추이</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">구글독스 타임스탬프 및 카톡 시간대 기록 시각화</p>
+                        </div>
+                        <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full">타임라인 타임스탬프</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사고 과정 증거 입력 (수동 역할 입력 제거, AI 자동 지정) -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Log Form (No manual role choices) -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-900 text-lg">추가 사고 증거 보완</h3>
+                        <p class="text-xs text-slate-500 mt-1">역할 선택 필요 없음! AI가 내용 분석 후 자동으로 영역을 지정합니다.</p>
+                    </div>
+
+                    <form id="log-form" onsubmit="addActivityLog(event)" class="space-y-3 text-xs">
+                        <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 flex items-center justify-between">
+                            <span class="font-bold text-blue-900">AI 부여 역량 역할:</span>
+                            <span class="bg-blue-600 text-white font-bold text-xxs px-2.5 py-1 rounded-md">성장: 데이터 해석 (자동 고정)</span>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">1. 무엇을 수정했는가? (What)</label>
+                            <input id="log-what" required placeholder="예: 구글독스 3페이지 그래프 단위 및 통계 수치 수정" class="w-full p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">2. 왜 수정했는가? (Why)</label>
+                            <textarea id="log-why" required rows="2" placeholder="예: 조사 연도가 서로 달라 수치 오차가 발생함을 파악함" class="w-full p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">3. 결과 개선점 (Result)</label>
+                            <input id="log-result" required placeholder="예: 2024년 최신 통계 데이터로 기준 재설정" class="w-full p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-md mt-2 flex items-center justify-center space-x-2 text-sm">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            <span>사고 증거 보완 등록</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Live Log Feed -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-900">파싱 및 자동 등록된 활동 feed</h3>
+                        <span class="text-xs text-blue-600 font-semibold" id="total-logs-count">총 12건의 파싱 기록 보유</span>
+                    </div>
+
+                    <div id="logs-container" class="space-y-4 max-h-96 overflow-y-auto custom-scrollbar pr-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SECTION 4: POST-PROJECT (성장 리포트 & 교사 대시보드) -->
+        <section id="tab-post" class="hidden space-y-8">
+            
+            <!-- Student View -->
+            <div id="student-report-view" class="space-y-6">
+                <!-- Header Card -->
+                <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-6 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="bg-emerald-400/20 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full border border-emerald-400/30">최종 프로젝트 파싱 완료</span>
+                        <h2 class="text-2xl font-black mt-2">이태군 개인 역량 성장 종합 리포트</h2>
+                        <p class="text-xs text-slate-300 mt-1">프로젝트명: [지구온난화와 미래 에너지] (파싱된 구글독스 및 카톡 데이터 기반 증명)</p>
+                    </div>
+                    <button onclick="downloadGrowthCertificate()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center space-x-2 shadow-lg">
+                        <i class="fa-solid fa-file-arrow-down text-sm"></i>
+                        <span>성장증명서 파일 다운로드</span>
+                    </button>
+                </div>
+
+                <!-- Radar Chart & Competency Delta Grid -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Radar Chart Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center">
+                        <h3 class="font-bold text-slate-900 mb-2 text-center">프로젝트 전/후 15개 역량 변화 (Radar)</h3>
+                        <p class="text-xs text-slate-500 mb-4 text-center">구글독스 수정 데이터에서 정밀 검증된 성과 지표입니다.</p>
+                        <div class="w-full h-72">
+                            <canvas id="growthRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Growth Metrics Summary -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">역량 수행 상세 정밀 진단</h3>
+                            
+                            <div class="space-y-3 text-xs">
+                                <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-200 flex justify-between items-center">
+                                    <div>
+                                        <span class="font-bold text-emerald-900 text-sm">성장 역할: 데이터 해석 역량</span>
+                                        <p class="text-slate-600 mt-0.5">구글독스 통계 수치 및 단위 수정 340자 감지 완료</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-slate-400 text-xxs block">4점 → 6점</span>
+                                        <span class="text-emerald-700 font-extrabold text-lg">+2점 성장</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200 flex justify-between items-center">
+                                    <div>
+                                        <span class="font-bold text-blue-900 text-sm">핵심 역할: 발표 총괄 및 리더</span>
+                                        <p class="text-slate-600 mt-0.5">카톡 대화방 내 회의 소개 및 발표 대본 완성 주도</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-slate-400 text-xxs block">9점 유지</span>
+                                        <span class="text-blue-700 font-extrabold text-lg">최상위</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Qualitatative Comments -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                            <h4 class="font-bold text-slate-800 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-comment-dots text-blue-600"></i>
+                                <span>AI 자연어 총평 (구글독스 & 카톡 통합)</span>
+                            </h4>
+                            <p class="text-slate-600 leading-relaxed">
+                                "이태군은 발표 리더 역할을 자연스럽게 이끄는 한편, 약점이었던 데이터 해석 영역에서도 구글독스 문서 내 통계 오류 2건을 직접 교정하여 성장의 증거를 명확히 보여주었습니다."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teacher View -->
+            <div id="teacher-report-view" class="space-y-6">
+                <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-md flex justify-between items-center">
+                    <div>
+                        <span class="bg-blue-500 text-white text-xs font-bold px-2.5 py-0.5 rounded">교사 전용 학급 모니터링</span>
+                        <h2 class="text-2xl font-bold mt-1" 1학년 3반 과학 조별과제 구글독스/카톡 자동 평가 대시보드</h2>
+                    </div>
+                    <div class="text-right text-xs text-slate-300">
+                        <span>실시간 파싱된 학급: 6개 조 / 24명</span>
+                    </div>
+                </div>
+
+                <!-- Teacher Analytics Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900">학습 과정 및 편중 지표 모니터링 (수동입력 없음)</h3>
+                        <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-bell mr-1"></i>편중 탐지: 1개 조 (학생 D 과중)
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left text-slate-600">
+                            <thead class="text-xxs uppercase bg-slate-100 text-slate-700 font-bold">
+                                <tr>
+                                    <th class="p-3.5">학생명</th>
+                                    <th class="p-3.5">소속 팀</th>
+                                    <th class="p-3.5">AI 도출 역할 (핵심/성장)</th>
+                                    <th class="p-3.5">구글독스/카톡 비중</th>
+                                    <th class="p-3.5">성장역량 증거</th>
+                                    <th class="p-3.5">상태</th>
+                                    <th class="p-3.5">리포트</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3.5 font-bold text-slate-900">이태군</td>
+                                    <td class="p-3.5">1조 (지구온난화)</td>
+                                    <td class="p-3.5">발표 총괄 / 데이터 해석</td>
+                                    <td class="p-3.5"><span class="font-bold text-blue-600">28%</span> (적정)</td>
+                                    <td class="p-3.5"><span class="text-emerald-600 font-bold">확인됨 (2건)</span></td>
+                                    <td class="p-3.5"><span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">우수</span></td>
+                                    <td class="p-3.5"><button class="text-blue-600 font-bold hover:underline">상세보기</button></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3.5 font-bold text-slate-900">김정윤</td>
+                                    <td class="p-3.5">1조 (지구온난화)</td>
+                                    <td class="p-3.5">조사·보고서 / 질의응답</td>
+                                    <td class="p-3.5"><span class="font-bold text-slate-600">18%</span> (낮음)</td>
+                                    <td class="p-3.5"><span class="text-slate-500 font-bold">1건 확인</span></td>
+                                    <td class="p-3.5"><span class="bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded">보통</span></td>
+                                    <td class="p-3.5"><button class="text-blue-600 font-bold hover:underline">상세보기</button></td>
+                                </tr>
+                                <tr class="bg-rose-50/50 hover:bg-rose-50">
+                                    <td class="p-3.5 font-bold text-slate-900">정시호</td>
+                                    <td class="p-3.5">1조 (지구온난화)</td>
+                                    <td class="p-3.5">콘텐츠 제작 / 발표 도입</td>
+                                    <td class="p-3.5"><span class="font-bold text-rose-600">42%</span> (과중)</td>
+                                    <td class="p-3.5"><span class="text-slate-500 font-bold">보완 필요</span></td>
+                                    <td class="p-3.5"><span class="bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded">업무 과중 경고</span></td>
+                                    <td class="p-3.5"><button class="text-blue-600 font-bold hover:underline">개입 가이드</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 font-sans">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 TRACE DAESHIN HIGH SCHOOL — Process & Competency Analytics Platform. All rights reserved.</p>
+            <p class="mt-1 text-slate-400">눈누 페이퍼로지 폰트가 적용되었으며, 수동 역할 입력 없이 수정 기록/대화록으로 자동 시각화됩니다.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global State
+        let currentTab = 'overview';
+        let currentUserRole = 'student';
+
+        // Competency Mapping Dictionary for Dynamic Recommendation
+        const competencyTitles = {
+            c1: { title: "기획 & 문제 정의 리더", desc: "문제 정의 역량이 뛰어나 문제 의식 도출과 주제 설정을 주도합니다." },
+            c2: { title: "비판적 논리 검증가", desc: "비판적 사고 점수가 높아 논리적 오점 탐지 및 검증을 담당합니다." },
+            c3: { title: "논리 구조 설계자", desc: "논리적 추론 능력을 바탕으로 보고서 및 발표의 전체 구조를 설계합니다." },
+            c4: { title: "창의적 아이디어 기획자", desc: "창의적 사고를 바탕으로 새로운 접근법 및 독창적 솔루션을 제안합니다." },
+            c5: { title: "데이터 해석 & 분석가", desc: "통계 자료 및 데이터 분석 능력이 탁월해 정량적 검증을 담당합니다." },
+            c6: { title: "전문 정보 탐색가", desc: "정보 탐색 점수가 높아 문헌 및 신뢰성 있는 관련 자료를 조사합니다." },
+            c7: { title: "출처 팩트체커", desc: "출처 검증 능력을 기반으로 정보의 정확성과 최신성을 철저히 확인합니다." },
+            c8: { title: "보고서 메인 에디터", desc: "글쓰기·요약 능력을 발휘해 문장 다듬기 및 보고서 본문 작성을 주도합니다." },
+            c9: { title: "PPT 시각화 디자이너", desc: "시각화 및 PPT 제작 능력을 바탕으로 슬라이드 인포그래픽을 제작합니다." },
+            c10: { title: "디지털 툴 마스터", desc: "디지털 협업 도구 활용 역량이 뛰어나 팀 작업 환경을 조율합니다." },
+            c11: { title: "발표 총괄 스피커", desc: "발표 점수가 최상위로 청중을 끌어들이는 메인 발표를 담당합니다." },
+            c12: { title: "Q&A 전담 응답자", desc: "질의응답 응대 능력이 우수하여 심사위원 질의에 논리적으로 대답합니다." },
+            c13: { title: "발표 총괄 및 리더", desc: "리더십 및 발표 점수가 높아 팀 전체를 주도하고 수월하게 이끕니다." },
+            c14: { title: "팀 커뮤니케이터", desc: "갈등 조정 및 소통 능력이 뛰어납니다." },
+            c15: { title: "프로젝트 스케줄러", desc: "일정 및 책임 관리 능력을 바탕으로 마감 기한과 진행 상황을 점검합니다." }
+        };
+
+        // Sample Data Strings
+        const SAMPLE_GOOGLE_DOCS = `[Google Docs Edit Log Export]
+Document: 지구온난화와_대응방안_최종보고서.docx
+
+2026-07-28 14:10 | 이태군 | Edit | +340 chars | "3장 통계 데이터 분석: 2020~2024년 탄소 배출량 연평균 증가율 3.2% 수정 및 단위 톤(t) 통일"
+2026-07-28 15:30 | 정시호 | Edit | +1450 chars | "4장 인포그래픽 슬라이드 텍스트 전체 재작성 및 레이아웃 템플릿 적용"
+2026-07-28 16:00 | 정시호 | Edit | +820 chars | "서론 문제제기 단락 추가 및 참고문헌 링크 정리"
+2026-07-28 17:15 | 김정윤 | Edit | +210 chars | "오탈자 수정 및 서론 문장 맞춤법 교정"
+2026-07-28 18:40 | 박주호 | Edit | +150 chars | "그래프 2번 데이터 범례 이름 변경"
+2026-07-29 10:20 | 정시호 | Edit | +980 chars | "결론 및 제언 슬라이드 디자인 수정"
+2026-07-29 11:05 | 이태군 | Edit | +420 chars | "발표용 스크립트 요약문 작성 및 논리 흐름 보완"`;
+
+        const SAMPLE_KAKAO_CHAT = `[KakaoTalk Chat Log Export]
+Date: 2026-07-28
+
+[이태군] [오전 10:15] 다들 오늘 조별과제 역할 정하고 구글독스에 서론 작성 시작하자!
+[이태군] [오전 10:16] 내가 발표랑 리더 맡고 데이터 해석 부문도 같이 챙길게.
+[정시호] [오전 10:20] 내가 슬라이드 PPT 디자인하고 전체 편집 작업 틀 잡았어.
+[정시호] [오전 11:45] 구글독스 4장에 인포그래픽 내용이랑 내용 정리 대량 작성해뒀으니 확인해줘!
+[김정윤] [오후 01:10] 확인했어! 난 자료 조사한거 서론 부분 오탈자 정리할게.
+[박주호] [오후 02:30] 그래프 범례만 살짝 수정해뒀어.
+[정시호] [오후 05:00] 결론 부문도 내가 슬라이드 다 만들어둠!`;
+
+        let logsData = [
+            {
+                user: '이태군 (나)',
+                roleName: 'AI자동감지: [성장] 데이터해석',
+                time: '구글독스 자동 파싱',
+                what: '3장 통계 데이터 분석 수치 340자 수정 및 단위 통일',
+                why: '연도별 통계 단위 차이로 인한 착시현상 방지',
+                result: '그래프 수치 정확도 향상'
+            },
+            {
+                user: '정시호',
+                roleName: 'AI자동감지: [핵심] PPT 시각화',
+                time: '구글독스 자동 파싱',
+                what: '4장 슬라이드 인포그래픽 1,450자 대량 편집',
+                why: '가독성 제고 및 가시적 시각화',
+                result: '가독성 및 완성도 상승'
+            }
+        ];
+
+        // Chart References
+        let contribChartInstance = null;
+        let timelineChartInstance = null;
+        let radarChartInstance = null;
+
+        window.onload = function() {
+            initCharts();
+            renderLogs();
+        };
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            ['overview', 'pre', 'during', 'post'].forEach(id => {
+                const el = document.getElementById(`tab-${id}`);
+                const navEl = document.getElementById(`nav-${id}`);
+                if (id === tabId) {
+                    el.classList.remove('hidden');
+                    if (navEl) navEl.className = "px-3 py-2 rounded-lg hover:bg-slate-800 transition text-blue-400 font-bold";
+                } else {
+                    el.classList.add('hidden');
+                    if (navEl) navEl.className = "px-3 py-2 rounded-lg hover:bg-slate-800 transition text-slate-300 font-medium";
+                }
+            });
+
+            if(tabId === 'during') {
+                setTimeout(() => {
+                    if(contribChartInstance) contribChartInstance.update();
+                    if(timelineChartInstance) timelineChartInstance.update();
+                }, 50);
+            } else if(tabId === 'post') {
+                setTimeout(() => {
+                    if(radarChartInstance) radarChartInstance.update();
+                }, 50);
+            }
+        }
+
+        // Teacher Lock Passcode Functions
+        function openTeacherModal() {
+            if(currentUserRole === 'teacher') return;
+            document.getElementById('teacher-auth-modal').classList.remove('hidden');
+            document.getElementById('teacher-pin-input').value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('teacher-pin-input').focus();
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacher-auth-modal').classList.add('hidden');
+        }
+
+        function verifyTeacherPin() {
+            const pin = document.getElementById('teacher-pin-input').value;
+            if(pin === '1234') {
+                closeTeacherModal();
+                setUserRole('teacher');
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function setUserRole(role) {
+            currentUserRole = role;
+            const studentBtn = document.getElementById('role-student-btn');
+            const teacherBtn = document.getElementById('role-teacher-btn');
+            const teacherView = document.getElementById('teacher-report-view');
+
+            if(role === 'student') {
+                studentBtn.className = "px-2.5 py-1 rounded bg-blue-600 text-white font-semibold transition";
+                teacherBtn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition flex items-center space-x-1";
+                teacherView.classList.add('hidden');
+                showToast("학생 관점 시점으로 전환되었습니다.");
+            } else {
+                teacherBtn.className = "px-2.5 py-1 rounded bg-blue-600 text-white font-semibold transition flex items-center space-x-1";
+                studentBtn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition";
+                teacherView.classList.remove('hidden');
+                switchTab('post');
+                showToast("교사 대시보드 모드로 전환되었습니다.");
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateVal(id, val) {
+            const target = document.getElementById(`val-${id}`);
+            let text = val + "점";
+            if(val <= 4) text += " (낮음)";
+            if(val >= 9) text += " (최상)";
+            target.innerText = text;
+        }
+
+        // Dynamic Role Re-calculation Algorithm based on Slider Inputs
+        function calculateRoles() {
+            let maxVal = -1, minVal = 99;
+            let maxKey = 'c13', minKey = 'c5';
+
+            for (let i = 1; i <= 15; i++) {
+                const key = 'c' + i;
+                const inputEl = document.getElementById('input-' + key);
+                if (inputEl) {
+                    const val = parseInt(inputEl.value);
+                    if (val > maxVal) { maxVal = val; maxKey = key; }
+                    if (val < minVal) { minVal = val; minKey = key; }
+                }
+            }
+
+            const coreInfo = competencyTitles[maxKey];
+            const growthInfo = competencyTitles[minKey];
+
+            document.getElementById('recommended-core-title').innerText = coreInfo.title;
+            document.getElementById('recommended-core-desc').innerText = `${coreInfo.desc} (진단 점수: ${maxVal}점 최상위 반영)`;
+
+            document.getElementById('recommended-growth-title').innerText = growthInfo.title;
+            document.getElementById('recommended-growth-desc').innerText = `${growthInfo.desc} (진단 점수: ${minVal}점으로 보완을 위해 배정됨)`;
+
+            showToast("슬라이더 진단 점수에 맞춰 듀얼 역할이 실시간 자동 분석 재배치되었습니다!");
+        }
+
+        // Direct Google Docs Link Sync Simulation
+        function syncDocsByLink() {
+            const url = document.getElementById('gdocs-url-input').value;
+            if(!url.trim()) {
+                showToast("구글독스 URL을 입력해주세요!");
+                return;
+            }
+            
+            showToast("Google Docs API 수정 히스토리를 성공적으로 가져왔습니다!");
+            document.getElementById('import-text-input').value = SAMPLE_GOOGLE_DOCS;
+            document.getElementById('data-type-badge').innerText = "구글독스 API 직접 연동";
+            document.getElementById('data-type-badge').className = "text-xxs font-bold bg-blue-100 px-2 py-0.5 rounded text-blue-700";
+            
+            parseImportedData();
+        }
+
+        // Download Growth Certificate as Actual File (.html)
+        function downloadGrowthCertificate() {
+            const certHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>TRACE 개인 역량 성장 증명서 - 이태군</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 40px; background-color: #f8fafc; color: #1e293b; }
+        .cert-card { max-width: 750px; margin: 0 auto; background: #ffffff; border: 8px solid #1e3a8a; border-radius: 20px; padding: 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .cert-header { text-align: center; border-b: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
+        .cert-title { font-size: 28px; font-weight: bold; color: #1e3a8a; letter-spacing: -1px; }
+        .cert-subtitle { font-size: 13px; color: #64748b; margin-top: 5px; font-weight: bold; }
+        .info-grid { background: #f1f5f9; padding: 20px; border-radius: 12px; margin-bottom: 25px; line-height: 1.8; font-size: 14px; }
+        .section-title { font-size: 16px; font-weight: bold; color: #1e3a8a; margin-top: 20px; margin-bottom: 10px; border-left: 4px solid #2563eb; padding-left: 10px; }
+        .badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+        .ai-comment { background: #eff6ff; border: 1px solid #bfdbfe; padding: 15px; border-radius: 10px; font-size: 13px; color: #1e40af; line-height: 1.6; }
+        .cert-footer { text-align: center; margin-top: 40px; font-size: 12px; color: #94a3b8; border-t: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="cert-card">
+        <div class="cert-header">
+            <div class="cert-title">TRACE 개인 역량 성장 증명서</div>
+            <div class="cert-subtitle">TRACE Process & Competency Analytics Certificate</div>
+        </div>
+
+        <div class="info-grid">
+            <div><strong>학생 성명:</strong> 이태군 (1조)</div>
+            <div><strong>프로젝트명:</strong> 지구온난화와 미래 에너지 조별 과제</div>
+            <div><strong>검증 데이터:</strong> 구글독스 Revision Logs (340자 수정) & 카카오톡 대화록</div>
+            <div><strong>발급 일자:</strong> ${new Date().toLocaleDateString('ko-KR')}</div>
+        </div>
+
+        <div class="section-title">역량 성장 및 기여 분석 결과</div>
+        <p>• <strong>핵심 역할:</strong> 발표 총괄 및 리더 (팀 최상위 이행률)</p>
+        <p>• <strong>성장 역할:</strong> 데이터 해석 보조 <span class="badge">+2점 성장 검증</span></p>
+        <p>• <strong>실질적 기여 증거:</strong> 구글독스 3장 통계 데이터 수치 단위 오류 교정 (340자) 확인됨</p>
+
+        <div class="section-title">AI 종합 소견</div>
+        <div class="ai-comment">
+            "학생 A는 프로젝트 진행 과정에서 메인 스피커 및 리더 역할을 안정적으로 이끄는 한편, 약점이었던 데이터 해석 영역에서도 구글독스 문서 내 통계 오류 2건을 직접 교정하여 진정한 성장의 증거를 명확히 증명했습니다."
+        </div>
+
+        <div class="cert-footer">
+            본 증명서는 TRACE 에듀테크 플랫폼의 자동 과정기록 및 구글독스 API 파싱 분석을 통해 공식 발급되었습니다.<br>
+            © 2026 TRACE Platform. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([certHtml], { type: 'text/html;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `TRACE_성장증명서_이태군.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("성장증명서 파일(TRACE_성장증명서_이태군.html)이 컴퓨터에 저장되었습니다!");
+        }
+
+        // Data Loader Sample Functions
+        function loadSampleDocsData() {
+            document.getElementById('import-text-input').value = SAMPLE_GOOGLE_DOCS;
+            document.getElementById('data-type-badge').innerText = "구글독스 로그 감지됨";
+            document.getElementById('data-type-badge').className = "text-xxs font-bold bg-blue-100 px-2 py-0.5 rounded text-blue-700";
+            showToast("구글독스 편집 로그 샘플을 로드했습니다. [AI 분석]을 눌러보세요.");
+        }
+
+        function loadSampleKakaoData() {
+            document.getElementById('import-text-input').value = SAMPLE_KAKAO_CHAT;
+            document.getElementById('data-type-badge').innerText = "카톡 대화록 감지됨";
+            document.getElementById('data-type-badge').className = "text-xxs font-bold bg-amber-100 px-2 py-0.5 rounded text-amber-800";
+            showToast("카카오톡 대화록 샘플을 로드했습니다. [AI 분석]을 눌러보세요.");
+        }
+
+        function parseImportedData() {
+            const text = document.getElementById('import-text-input').value;
+            if(!text.trim()) {
+                showToast("텍스트를 입력하거나 샘플 버튼을 눌러주세요!");
+                return;
+            }
+
+            const summaryContainer = document.getElementById('parsed-summary-content');
+
+            if(text.includes("Google Docs") || text.includes("Edit")) {
+                // Parse as Google Docs
+                summaryContainer.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">총 수정 횟수:</span>
+                            <span class="font-bold text-white">7회 감지</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">최대 기여 학생:</span>
+                            <span class="font-bold text-rose-400">정시호 (3,250자 수정 - 46%)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">자동 추출 역할:</span>
+                            <span class="font-bold text-emerald-400">이태군 (데이터 해석 수정)</span>
+                        </div>
+                    </div>
+                `;
+                
+                // Update Bar chart data
+                if(contribChartInstance) {
+                    contribChartInstance.data.datasets[0].data = [28, 14, 12, 46];
+                    contribChartInstance.update();
+                }
+
+                // Update Timeline chart data
+                if(timelineChartInstance) {
+                    timelineChartInstance.data.datasets[0].data = [2, 5, 1];
+                    timelineChartInstance.update();
+                }
+
+                showToast("구글독스 수정 데이터에서 그래프를 성공적으로 파싱했습니다!");
+            } else {
+                // Parse as KakaoTalk
+                summaryContainer.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">총 대화 수:</span>
+                            <span class="font-bold text-white">7개 메세지</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">주도적 리딩 학생:</span>
+                            <span class="font-bold text-blue-400">이태군 (진행 및 역할 정리)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-300">작업 이행 보고:</span>
+                            <span class="font-bold text-amber-400">정시호 (슬라이드 완료 보고)</span>
+                        </div>
+                    </div>
+                `;
+
+                if(contribChartInstance) {
+                    contribChartInstance.data.datasets[0].data = [35, 15, 10, 40];
+                    contribChartInstance.update();
+                }
+
+                showToast("카카오톡 대화 내역 기반 기여 그래프 생성이 완료되었습니다!");
+            }
+        }
+
+        function applyWorkloadBalance() {
+            showToast("업무 재배치 제안이 승인되었습니다. B와 D의 수정 분량이 조정됩니다.");
+            if(contribChartInstance) {
+                contribChartInstance.data.datasets[0].data = [28, 25, 22, 25];
+                contribChartInstance.data.datasets[0].backgroundColor = ['#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6'];
+                contribChartInstance.update();
+            }
+            document.getElementById('workload-alert-banner').className = "bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4";
+            document.getElementById('alert-title').innerText = "업무 균형 재배치가 성공적으로 완료되었습니다!";
+            document.getElementById('alert-desc').innerText = "팀원 간 작업 분량이 균등하게 자동 시각화 조정되었습니다.";
+        }
+
+        function addActivityLog(e) {
+            e.preventDefault();
+            const what = document.getElementById('log-what').value;
+            const why = document.getElementById('log-why').value;
+            const result = document.getElementById('log-result').value;
+
+            const newLog = {
+                user: '이태군 (나)',
+                roleName: 'AI자동감지: [성장] 데이터해석',
+                time: '방금 전 입력',
+                what: what,
+                why: why,
+                result: result
+            };
+
+            logsData.unshift(newLog);
+            renderLogs();
+            document.getElementById('log-form').reset();
+            showToast("역할 수동 선택 없이 사고 증거가 추가 등록되었습니다.");
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logs-container');
+            document.getElementById('total-logs-count').innerText = `총 ${logsData.length + 10}건의 파싱 기록 보유`;
+            
+            container.innerHTML = logsData.map(log => `
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2 font-sans">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-slate-800 text-sm">${log.user}</span>
+                            <span class="bg-blue-100 text-blue-800 text-xxs font-bold px-2 py-0.5 rounded">
+                                ${log.roleName}
+                            </span>
+                        </div>
+                        <span class="text-slate-400">${log.time}</span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded border border-slate-200 space-y-1">
+                        <p><strong class="text-slate-700">[What]:</strong> ${log.what}</p>
+                        <p><strong class="text-slate-700">[Why]:</strong> ${log.why}</p>
+                        <p><strong class="text-emerald-700">[Result]:</strong> ${log.result}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initCharts() {
+            // 1. Contribution Bar Chart
+            const ctxContrib = document.getElementById('contributionChart').getContext('2d');
+            contribChartInstance = new Chart(ctxContrib, {
+                type: 'bar',
+                data: {
+                    labels: ['이태군 (나)', '김정윤', '박주호', '정시호 (과중)'],
+                    datasets: [{
+                        label: '파싱된 실질 기여 비중 (%)',
+                        data: [28, 14, 12, 46],
+                        backgroundColor: ['#3b82f6', '#94a3b8', '#cbd5e1', '#f43f5e'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { max: 60, beginAtZero: true }
+                    }
+                }
+            });
+
+            // 2. Timeline Line Chart
+            const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+            timelineChartInstance = new Chart(ctxTimeline, {
+                type: 'line',
+                data: {
+                    labels: ['07/27 (월)', '07/28 (화)', '07/29 (수)'],
+                    datasets: [
+                        {
+                            label: '구글독스/카톡 활동 건수',
+                            data: [1, 5, 2],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            // 3. Growth Radar Chart
+            const ctxRadar = document.getElementById('growthRadarChart').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['발표', '리더십', '데이터 해석 (성장)', '글쓰기', '정보 탐색', 'PPT 시각화'],
+                    datasets: [
+                        {
+                            label: '프로젝트 전 진단',
+                            data: [9, 9, 4, 8, 8, 6],
+                            borderColor: '#94a3b8',
+                            backgroundColor: 'rgba(148, 163, 184, 0.2)'
+                        },
+                        {
+                            label: '수정로그 검증 후',
+                            data: [9, 9, 6, 8, 9, 7],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.25)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: { min: 0, max: 10, ticks: { stepSize: 2 } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
